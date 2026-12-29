@@ -34,7 +34,6 @@ window.JUGUETES = [
 {"id": 33, "n": "Nancy Coral", "c": 1, "p": 320},
 {"id": 34, "n": "Ariel arcoíris", "c": 1, "p": 250},
 {"id": 35, "n": "Sophia Unicornio", "c": 1, "p": 250},
-{"id": 36, "n": "Deluxe Glinda", "c": 1, "p": 1200},
 {"id": 37, "n": "Kindi Kids Flora Flutters", "c": 1, "p": 380},
 {"id": 38, "n": "Cabeza Pinypon", "c": 1, "p": 680},
 {"id": 39, "n": "Gabby Canta y celebra", "c": 2, "p": 400},
