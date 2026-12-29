@@ -143,3 +143,18 @@ main{max-width:1240px;margin:0 auto;padding:8px 16px 24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .dia.cerrado{background:#f3f3f7;border-style:dashed;opacity:.75}
 .pago{margin:-4px 0 6px;font-size:15px;font-weight:700;color:#2f6b45}
+
+/* Escoger opción */
+.foto[data-escoger]{cursor:pointer}
+.agregar.llevas{background:var(--verde);box-shadow:0 4px 0 #0f6e35;font-size:15px}
+.elige{z-index:55}
+.elige-foto{display:block;width:100%;max-height:42vh;object-fit:contain;background:var(--gris);border-radius:16px;margin:10px 0 6px}
+.elige-precio{margin:0;font:800 20px/1.2 var(--titulo);color:var(--rojo)}
+.elige-ayuda{margin:4px 0 6px;color:#5b5f80;font-size:15px}
+.op{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea)}
+.op>span{font-weight:800;font-size:16px;line-height:1.2}
+.op .agregar{min-height:42px;padding:0 16px;margin:0;font-size:15px}
+.op .cant{margin:0;min-width:140px}
+.op.en>span{color:var(--verde)}
+.item.desc .item-p{font-weight:800;color:var(--verde)}
+#elige-listo{width:100%}

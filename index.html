@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilos.css?v=3">
+<link rel="stylesheet" href="estilos.css?v=5">
 </head>
 <body>
 
@@ -64,6 +64,21 @@
 </div>
 
 <div class="velo" id="velo" hidden></div>
+<section class="hoja elige" id="elige" role="dialog" aria-modal="true" aria-labelledby="elige-titulo" hidden>
+  <div class="hoja-cab">
+    <h2 id="elige-titulo">Escoge</h2>
+    <button type="button" class="cerrar" id="elige-cerrar" aria-label="Cerrar">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="hoja-cuerpo">
+    <img class="elige-foto" id="elige-foto" src="" alt="">
+    <p class="elige-precio" id="elige-precio"></p>
+    <p class="elige-ayuda">¿Cuál quieres? Puedes agregar varios.</p>
+    <div id="elige-lista"></div>
+  </div>
+  <div class="hoja-pie"><button type="button" class="agregar listo" id="elige-listo">Listo</button></div>
+</section>
 <section class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo" hidden>
   <div class="hoja-cab">
     <h2 id="hoja-titulo">Tu pedido</h2>
@@ -105,8 +120,8 @@
   <div><button type="button" id="vaciar">Sí, vaciar carrito</button><button type="button" id="seguir">Todavía no</button></div>
 </div>
 
-<script src="config.js?v=3"></script>
-<script src="juguetes.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=5"></script>
+<script src="juguetes.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

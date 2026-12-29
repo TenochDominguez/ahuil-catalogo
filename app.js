@@ -17,7 +17,13 @@ const normal = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCa
 // Estado: carrito {id: {q, modelo}}, día, hora, nombre, punto, nota
 let st = { carrito: {}, dia: '', hora: '', horaTexto: '', nombre: '', punto: '', nota: '', cat: -1, busca: '' };
 try { const g = JSON.parse(localStorage.getItem(LLAVE) || 'null'); if (g && g.carrito) st = Object.assign(st, g); } catch (e) {}
-for (const k of Object.keys(st.carrito)) if (!byId.has(+k)) delete st.carrito[k];
+// Llaves del carrito: "id" o "id~opción" para juguetes con opciones (op)
+const idDe = k => parseInt(k, 10);
+const opDe = k => { const i = String(k).indexOf('~'); return i < 0 ? '' : String(k).slice(i + 1); };
+for (const k of Object.keys(st.carrito)) {
+  const t = byId.get(idDe(k));
+  if (!t || (t.op && !t.op.includes(opDe(k))) || (!t.op && opDe(k))) delete st.carrito[k];
+}
 
 function guardar() {
   try { localStorage.setItem(LLAVE, JSON.stringify(st)); } catch (e) {}
@@ -29,10 +35,23 @@ function subtotal(t, q) {
   return t.p * q;
 }
 function lineas() {
-  return Object.entries(st.carrito).map(([id, v]) => ({ t: byId.get(+id), q: v.q, modelo: v.modelo || '' })).filter(l => l.t && l.q > 0);
+  return Object.entries(st.carrito).map(([k, v]) => ({ k, t: byId.get(idDe(k)), op: opDe(k), q: v.q, modelo: v.modelo || '' })).filter(l => l.t && l.q > 0);
+}
+// Importe de una línea: con opciones, la promo se calcula sobre todas las opciones juntas (ver descuentos)
+const importe = l => l.t.op ? l.t.p * l.q : subtotal(l.t, l.q);
+const cuantos = id => lineas().filter(l => l.t.id === id).reduce((a, l) => a + l.q, 0);
+function descuentos() {
+  const out = [];
+  for (const t of TOYS) {
+    if (!t.op || !t.promo) continue;
+    const q = cuantos(t.id), d = t.p * q - subtotal(t, q);
+    if (d > 0) out.push({ t, d });
+  }
+  return out;
 }
 const piezas = () => lineas().reduce((a, l) => a + l.q, 0);
-const total = () => lineas().reduce((a, l) => a + subtotal(l.t, l.q), 0);
+const total = () => lineas().reduce((a, l) => a + importe(l), 0) - descuentos().reduce((a, x) => a + x.d, 0);
+const nombreLinea = l => visible(l.t.n) + (l.op ? ': ' + l.op : '');
 
 // ---------- Fechas y rutas ----------
 function hoyLocal() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -83,13 +102,15 @@ function chips() {
 }
 function tarjeta(t) {
   const l = st.carrito[t.id];
-  const q = l ? l.q : 0;
-  const control = q
+  const q = t.op ? cuantos(t.id) : l ? l.q : 0;
+  const control = t.op
+    ? `<button type="button" class="agregar${q ? ' llevas' : ''}" data-escoger="${t.id}">${q ? `Llevas ${q} · escoger otro` : `Escoger (${t.op.length} opciones)`}</button>`
+    : q
     ? `<div class="cant"><button type="button" data-menos="${t.id}" aria-label="Quitar uno">−</button><b>${q}</b><button type="button" data-mas="${t.id}" aria-label="Agregar otro">+</button></div>`
     : `<button type="button" class="agregar" data-agregar="${t.id}">Agregar</button>`;
   return `<article class="tarjeta${q ? ' en' : ''}" data-id="${t.id}">
     ${t.promo ? `<span class="promo">${t.promo.n} por<br>${pesos(t.promo.p)}</span>` : ''}
-    <div class="foto"><img src="img/${t.id}.jpg" alt="${esc(visible(t.n))}" loading="lazy" width="300" height="400"></div>
+    <div class="foto"${t.op ? ` data-escoger="${t.id}" role="button" tabindex="0" aria-label="Ver opciones de ${esc(visible(t.n))}"` : ''}><img src="img/${t.id}.jpg" alt="${esc(visible(t.n))}" loading="lazy" width="300" height="400"></div>
     <p class="nombre">${esc(visible(t.n))}</p>
     <div class="precio">${pesos(t.p)}${t.cu ? '<small>c/u</small>' : ''}</div>
     ${control}
@@ -100,7 +121,7 @@ function catalogo() {
   let n = 0;
   const html = CATS.map((c, i) => {
     if (st.cat !== -1 && st.cat !== i) return '';
-    const lista = TOYS.filter(t => t.c === i && (!q || normal(t.n + ' ' + c).includes(q)));
+    const lista = TOYS.filter(t => t.c === i && (!q || normal(t.n + ' ' + c + ' ' + (t.op || []).join(' ')).includes(q)));
     n += lista.length;
     if (!lista.length) return '';
     return `<section class="seccion" id="cat-${i}" style="--cc:${COLORES[i]}">
@@ -174,8 +195,37 @@ function cambiar(id, d, desde) {
   guardar(); barra();
   const img = desde ? desde.closest('.tarjeta')?.querySelector('.foto img') : null;
   if (d > 0 && img) volar(img); else if (d > 0) brinco();
-  refrescarTarjeta(id);
+  refrescarTarjeta(idDe(id));
   if (!$('hoja').hidden) hoja();
+  if (!$('elige').hidden) elige();
+}
+
+// ---------- Escoger opción (juguetes con varios modelos en la foto) ----------
+let eligeId = 0;
+function elige() {
+  const t = byId.get(eligeId);
+  if (!t) return;
+  $('elige-foto').src = `img/${t.id}.jpg`; $('elige-foto').alt = visible(t.n);
+  $('elige-titulo').textContent = visible(t.n);
+  $('elige-precio').textContent = pesos(t.p) + ' c/u' + (t.promo ? ` · ${t.promo.n} por ${pesos(t.promo.p)}` : '');
+  $('elige-lista').innerHTML = t.op.map(o => {
+    const k = t.id + '~' + o, q = (st.carrito[k] || {}).q || 0;
+    return `<div class="op${q ? ' en' : ''}"><span>${esc(o)}</span>${q
+      ? `<div class="cant"><button type="button" data-menos="${esc(k)}" aria-label="Quitar ${esc(o)}">−</button><b>${q}</b><button type="button" data-mas-op="${esc(k)}" aria-label="Agregar otra ${esc(o)}">+</button></div>`
+      : `<button type="button" class="agregar" data-mas-op="${esc(k)}">Agregar</button>`}</div>`;
+  }).join('');
+}
+function abrirElige(id) {
+  eligeId = id; elige();
+  $('velo').hidden = false; $('elige').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('elige-cerrar').focus();
+}
+function cerrarElige() {
+  $('elige').hidden = true;
+  if ($('hoja').hidden) { $('velo').hidden = true; document.body.style.overflow = ''; }
+  const f = document.querySelector(`.tarjeta[data-id="${eligeId}"] [data-escoger]`);
+  if (f) f.focus();
 }
 
 // ---------- Hoja del pedido ----------
@@ -186,12 +236,13 @@ function hoja() {
     <div class="item">
       <img src="img/${l.t.id}.jpg" alt="">
       <div>
-        <div class="item-n">${esc(visible(l.t.n))}</div>
-        <div class="item-p">${pesos(subtotal(l.t, l.q))}${l.t.promo && l.q >= l.t.promo.n ? ` · ${l.t.promo.n} por ${pesos(l.t.promo.p)}` : l.q > 1 ? ` · ${pesos(l.t.p)} c/u` : ''}</div>
-        ${l.t.cu ? `<input type="text" data-modelo="${l.t.id}" value="${esc(l.modelo)}" placeholder="¿Cuál modelo o personaje?" aria-label="Modelo de ${esc(visible(l.t.n))}">` : ''}
+        <div class="item-n">${esc(nombreLinea(l))}</div>
+        <div class="item-p">${pesos(importe(l))}${!l.t.op && l.t.promo && l.q >= l.t.promo.n ? ` · ${l.t.promo.n} por ${pesos(l.t.promo.p)}` : l.q > 1 ? ` · ${pesos(l.t.p)} c/u` : ''}</div>
+        ${l.t.cu && !l.t.op ? `<input type="text" data-modelo="${l.t.id}" value="${esc(l.modelo)}" placeholder="¿Cuál modelo o personaje?" aria-label="Modelo de ${esc(visible(l.t.n))}">` : ''}
       </div>
-      <div class="cant"><button type="button" data-menos="${l.t.id}" aria-label="Quitar uno">−</button><b>${l.q}</b><button type="button" data-mas="${l.t.id}" aria-label="Agregar otro">+</button></div>
-    </div>`).join('');
+      <div class="cant"><button type="button" data-menos="${esc(l.k)}" aria-label="Quitar uno">−</button><b>${l.q}</b><button type="button" data-mas="${esc(l.k)}" aria-label="Agregar otro">+</button></div>
+    </div>`).join('') + descuentos().map(x => `
+    <div class="item desc"><div></div><div><div class="item-n">Promo ${esc(visible(x.t.n))}: ${x.t.promo.n} por ${pesos(x.t.promo.p)}</div></div><div class="item-p">−${pesos(x.d)}</div></div>`).join('');
   $('total').textContent = pesos(total());
 
   const rs = rutasAbiertas();
@@ -230,8 +281,9 @@ function mensaje() {
   const r = rutaElegida();
   const out = ['¡Hola! Quiero hacer este pedido de Ahuil Juguetes:', ''];
   for (const l of lineas()) {
-    out.push(`• ${l.q} × ${l.t.n} — ${pesos(subtotal(l.t, l.q))}${l.modelo.trim() ? ` (modelo: ${l.modelo.trim()})` : ''}`);
+    out.push(`• ${l.q} × ${nombreLinea(l)} — ${pesos(importe(l))}${!l.t.op && l.modelo.trim() ? ` (modelo: ${l.modelo.trim()})` : ''}`);
   }
+  for (const x of descuentos()) out.push(`• Promo ${visible(x.t.n)} ${x.t.promo.n} por ${pesos(x.t.promo.p)} — −${pesos(x.d)}`);
   out.push('', `Total: ${pesos(total())} (${piezas()} ${piezas() === 1 ? 'pieza' : 'piezas'})`, '');
   if (r) {
     out.push(`Entrega: ${fechaLarga(r.fecha)}`, `Ruta: ${r.ruta}`);
@@ -271,8 +323,18 @@ function cerrar() {
 
 // ---------- Eventos ----------
 document.addEventListener('click', e => {
-  const b = e.target.closest('button,[data-dia],[data-hora]');
+  const b = e.target.closest('button,[data-dia],[data-hora],[data-escoger]');
   if (!b) return;
+  if (b.dataset.escoger) { abrirElige(+b.dataset.escoger); return; }
+  if (b.dataset.masOp) {
+    const k = b.dataset.masOp, l = st.carrito[k] || { q: 0, modelo: '' };
+    if (l.q >= 20) return;
+    l.q += 1; st.carrito[k] = l; guardar(); barra();
+    volar($('elige-foto'));
+    refrescarTarjeta(idDe(k)); elige();
+    if (!$('hoja').hidden) hoja();
+    return;
+  }
   if (b.dataset.agregar) {
     const id = +b.dataset.agregar;
     const img = b.closest('.tarjeta').querySelector('.foto img');
@@ -282,8 +344,8 @@ document.addEventListener('click', e => {
     refrescarTarjeta(id);
     return;
   }
-  if (b.dataset.mas) { cambiar(+b.dataset.mas, 1, b.closest('.tarjeta') ? b : null); return; }
-  if (b.dataset.menos) { cambiar(+b.dataset.menos, -1); return; }
+  if (b.dataset.mas) { cambiar(b.dataset.mas, 1, b.closest('.tarjeta') ? b : null); return; }
+  if (b.dataset.menos) { cambiar(b.dataset.menos, -1); return; }
   if (b.dataset.cat !== undefined) {
     st.cat = +b.dataset.cat; guardar(); chips(); catalogo();
     const top = document.querySelector('.filtros').getBoundingClientRect().top + scrollY;
@@ -295,8 +357,13 @@ document.addEventListener('click', e => {
 });
 $('abrir-carrito').addEventListener('click', abrir);
 $('cerrar').addEventListener('click', cerrar);
-$('velo').addEventListener('click', cerrar);
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('hoja').hidden) cerrar(); });
+$('velo').addEventListener('click', () => { if (!$('elige').hidden) cerrarElige(); else cerrar(); });
+$('elige-cerrar').addEventListener('click', cerrarElige);
+$('elige-listo').addEventListener('click', cerrarElige);
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!$('elige').hidden) cerrarElige(); else if (!$('hoja').hidden) cerrar(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.foto[data-escoger]')) { e.preventDefault(); abrirElige(+e.target.dataset.escoger); }
+});
 
 $('busca').addEventListener('input', e => { st.busca = e.target.value; catalogo(); });
 for (const k of ['nombre', 'punto', 'nota']) $(k).addEventListener('input', e => { st[k] = e.target.value; guardar(); validar(); });
