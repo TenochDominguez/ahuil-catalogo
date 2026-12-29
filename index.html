@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahuil Juguetes · Catálogo de Navidad y Reyes</title>
+<meta name="claude:search" content="Catálogo en línea de Ahuil Juguetes para Navidad y Reyes, con fotos y precios de cada juguete. Se agregan juguetes a un carrito con una animación, se escoge el día de entrega con su ruta y la hora, y el pedido se manda por WhatsApp. Colores de juguetería, logo de arcoíris y etiquetas amarillas de precio.">
+<meta name="description" content="Arma tu carrito de juguetes, escoge tu día, ruta y hora de entrega, y mándanos tu pedido por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<div id="aviso-prueba" class="aviso" hidden>Vista de prueba: las rutas son de ejemplo.</div>
+
+<header class="portada">
+  <div class="portada-in">
+    <div class="texto">
+      <div class="logo" aria-label="Ahuil Juguetes">
+        <svg aria-hidden="true" width="96" height="50" viewBox="0 0 120 62"><path d="M6 60 A 54 54 0 0 1 114 60" fill="none" stroke="#E8231E" stroke-width="7" stroke-linecap="round"/><path d="M13 60 A 47 47 0 0 1 107 60" fill="none" stroke="#F7861B" stroke-width="7" stroke-linecap="round"/><path d="M20 60 A 40 40 0 0 1 100 60" fill="none" stroke="#FFD400" stroke-width="7" stroke-linecap="round"/><path d="M27 60 A 33 33 0 0 1 93 60" fill="none" stroke="#2DB34A" stroke-width="7" stroke-linecap="round"/><path d="M34 60 A 26 26 0 0 1 86 60" fill="none" stroke="#1E7FE0" stroke-width="7" stroke-linecap="round"/><path d="M41 60 A 19 19 0 0 1 79 60" fill="none" stroke="#8E44E0" stroke-width="7" stroke-linecap="round"/></svg>
+        <b>Ahuil</b><small>JUGUETES</small>
+      </div>
+      <h1>¡Juguetes para Navidad y Reyes!</h1>
+      <p class="lema">Arma tu carrito, escoge tu día y hora de entrega, y mándanos tu pedido por WhatsApp.</p>
+      <ol class="pasos">
+        <li><span>1</span>Elige tus juguetes</li>
+        <li><span>2</span>Escoge día, ruta y hora</li>
+        <li><span>3</span>Envía por WhatsApp</li>
+      </ol>
+    </div>
+    <div class="vitrina" id="vitrina" aria-hidden="true"></div>
+  </div>
+</header>
+
+<nav class="filtros" aria-label="Buscar y filtrar">
+  <div class="filtros-in">
+    <label class="buscar">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <input id="busca" type="search" placeholder="Buscar juguete" autocomplete="off" aria-label="Buscar juguete">
+    </label>
+    <div class="chips" id="chips"></div>
+  </div>
+</nav>
+
+<main id="catalogo"></main>
+<p id="nada" class="nada" hidden>No encontramos ese juguete. Prueba con otra palabra.</p>
+
+<footer class="pie">
+  <p>Precios en pesos mexicanos · Sujetos a existencia</p>
+  <p>Ahuil Juguetes · Ciudad de México</p>
+</footer>
+
+<div class="barra" id="barra">
+  <button type="button" class="barra-btn" id="abrir-carrito">
+    <span class="carrito-ico" id="carrito-ico">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 4h2.2l2.3 10.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.6" fill="currentColor"/><circle cx="17" cy="19.5" r="1.6" fill="currentColor"/></svg>
+      <span class="globo" id="globo">0</span>
+    </span>
+    <span class="barra-txt"><b id="barra-total">Tu carrito está vacío</b><small id="barra-sub">Agrega juguetes para empezar</small></span>
+    <span class="barra-ir">Ver pedido</span>
+  </button>
+</div>
+
+<div class="velo" id="velo" hidden></div>
+<section class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo" hidden>
+  <div class="hoja-cab">
+    <h2 id="hoja-titulo">Tu pedido</h2>
+    <button type="button" class="cerrar" id="cerrar" aria-label="Cerrar">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="hoja-cuerpo">
+    <div id="lista"></div>
+    <p class="vacio" id="vacio">Todavía no agregas juguetes.</p>
+    <div class="total-fila"><span>Total</span><b id="total">$0</b></div>
+
+    <h3>¿Qué día te lo entregamos?</h3>
+    <div class="dias" id="dias"></div>
+    <p class="sin-rutas" id="sin-rutas" hidden>Por ahora no hay rutas abiertas. Escríbenos por WhatsApp y te decimos la próxima.</p>
+
+    <h3 id="horas-titulo" hidden>¿A qué hora?</h3>
+    <div class="horas" id="horas"></div>
+
+    <h3>Tus datos</h3>
+    <label class="campo"><span>Tu nombre</span><input id="nombre" type="text" autocomplete="name" placeholder="Nombre y apellido"></label>
+    <label class="campo"><span>Punto de entrega o colonia</span><input id="punto" type="text" placeholder="Por ejemplo, metro o calle cercana"></label>
+    <label class="campo"><span>Algo más que debamos saber <i>(opcional)</i></span><textarea id="nota" rows="2" placeholder="Por ejemplo, es sorpresa"></textarea></label>
+  </div>
+  <div class="hoja-pie">
+    <p class="falta" id="falta"></p>
+    <a class="enviar" id="enviar" href="#" target="_blank" rel="noopener" aria-disabled="true">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.3 14.8L2.4 21.6l4.8-1.3A9.7 9.7 0 1 0 12 2.2Zm0 17.6a8 8 0 0 1-4.1-1.1l-.3-.2-2.8.8.8-2.8-.2-.3A8 8 0 1 1 12 19.8Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
+      Enviar pedido por WhatsApp
+    </a>
+    <button type="button" class="copiar" id="copiar">Copiar el pedido</button>
+  </div>
+</section>
+
+<div class="aviso-envio" id="aviso-envio" hidden>
+  <p>¿Ya mandaste tu pedido por WhatsApp?</p>
+  <div><button type="button" id="vaciar">Sí, vaciar carrito</button><button type="button" id="seguir">Todavía no</button></div>
+</div>
+
+<script src="config.js"></script>
+<script src="juguetes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
