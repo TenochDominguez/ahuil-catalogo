@@ -5,6 +5,7 @@
   --titulo:'Baloo 2',system-ui,sans-serif;--texto:'Nunito',system-ui,sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:150px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--fondo);color:var(--marino);font:600 16px/1.5 var(--texto);color-scheme:light;overflow-x:clip;padding-bottom:96px}
 button,input,textarea{font:inherit;color:inherit}
