@@ -20,7 +20,7 @@ window.JUGUETES = [
 {"id": 16, "n": "Sonaja musical Baby Einstein", "c": 0, "p": 120, "cu": 1},
 {"id": 18, "n": "Juguete interactivo", "c": 0, "p": 250, "cu": 1, "op": ["Cámara Learning Lens", "Tambores Safari Beats"]},
 {"id": 19, "n": "Glow musical", "c": 0, "p": 180},
-{"id": 20, "n": "Bellies", "c": 0, "p": 100, "cu": 1, "op": ["Pelo morado", "Gorrito azul"]},
+{"id": 20, "n": "Bellies", "c": 0, "p": 100, "cu": 1, "op": ["Rosa (pelo morado)", "Azul (gorrito azul)"]},
 {"id": 21, "n": "Frozen Ana", "c": 1, "p": 350},
 {"id": 22, "n": "Cenicienta juego de té", "c": 1, "p": 460},
 {"id": 23, "n": "Princesas Disney", "c": 1, "p": 260, "cu": 1, "op": ["Bella", "Blancanieves", "Moana", "Ariel", "Rapunzel"]},
