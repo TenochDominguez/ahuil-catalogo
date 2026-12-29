@@ -1,5 +1,5 @@
 // Juguetes del catálogo navideño v2 (sin agotados). Nombres iguales a la app de Ahuil.
-// p = precio en pesos. cu = precio por pieza, hay varios modelos. promo = n piezas por p pesos. op = opciones que el cliente escoge al tocar el juguete.
+// p = precio en pesos. cu = precio por pieza, hay varios modelos. promo = n piezas por p pesos. op = opciones que el cliente escoge al tocar el juguete. fx = fotos extra (img/<n>.jpg) que se ven al escoger.
 window.CATEGORIAS = ["Bebés y peques", "Princesas y muñecas", "Gabby, Monster High y más", "Vehículos y construcción", "Superhéroes y Star Wars", "Dinos, figuras y diversión"];
 window.JUGUETES = [
 {"id": 1, "n": "Baby Alive Bebida de frutas", "c": 0, "p": 350},
@@ -23,10 +23,10 @@ window.JUGUETES = [
 {"id": 20, "n": "Bellies", "c": 0, "p": 100, "cu": 1, "op": ["Rosa (pelo morado)", "Azul (gorrito azul)"]},
 {"id": 21, "n": "Frozen Ana", "c": 1, "p": 350},
 {"id": 22, "n": "Cenicienta juego de té", "c": 1, "p": 460},
-{"id": 23, "n": "Princesas Disney", "c": 1, "p": 260, "cu": 1, "op": ["Bella", "Blancanieves", "Moana", "Ariel", "Rapunzel"]},
+{"id": 23, "n": "Princesas Disney", "c": 1, "p": 260, "cu": 1, "op": ["Bella", "Blancanieves", "Moana", "Ariel", "Rapunzel"], "fx": [25]},
 {"id": 24, "n": "Princesas Frozen", "c": 1, "p": 260, "cu": 1, "op": ["Elsa vestido lila", "Anna vestido café", "Elsa vestido turquesa", "Anna vestido azul"]},
 {"id": 26, "n": "Anna y Elsa Patinadoras", "c": 1, "p": 300, "cu": 1, "op": ["Elsa", "Anna"]},
-{"id": 27, "n": "Baby Princesas", "c": 1, "p": 350, "cu": 1, "op": ["Bebé Cenicienta", "Bebé Anna", "Bebé Ariel", "Bebé Bella", "Bebé Moana", "Bebé Rapunzel", "Bebé Aurora"]},
+{"id": 27, "n": "Baby Princesas", "c": 1, "p": 350, "cu": 1, "op": ["Bebé Cenicienta", "Bebé Anna", "Bebé Ariel", "Bebé Bella", "Bebé Moana", "Bebé Rapunzel", "Bebé Aurora"], "fx": [28]},
 {"id": 29, "n": "Princesas Disney", "c": 1, "p": 380, "op": ["Cenicienta", "Blancanieves", "Ariel", "Aurora"], "cu": 1},
 {"id": 30, "n": "Princesas", "c": 1, "p": 150, "cu": 1, "op": ["Cenicienta", "Reina de las Nieves", "Rapunzel"]},
 {"id": 31, "n": "Princesa mini", "c": 1, "p": 180, "cu": 1, "op": ["Rapunzel", "Blancanieves", "Cenicienta", "Reina de las Nieves"]},
@@ -40,7 +40,7 @@ window.JUGUETES = [
 {"id": 39, "n": "Gabby Canta y celebra", "c": 2, "p": 400},
 {"id": 40, "n": "Gabby Girl", "c": 2, "p": 250},
 {"id": 41, "n": "Gabby Dulces de fiesta", "c": 2, "p": 250},
-{"id": 42, "n": "Set Gabby House", "c": 2, "p": 400, "cu": 1, "op": ["Set Celebración", "Set Deluxe", "Set Deluxe Viajeros"]},
+{"id": 42, "n": "Set Gabby House", "c": 2, "p": 400, "cu": 1, "op": ["Set Celebración", "Set Deluxe", "Set Deluxe Viajeros"], "fx": [43]},
 {"id": 44, "n": "Set Gabby Dollhouse", "c": 2, "p": 200, "cu": 1, "op": ["Cocina de Gabby", "Estudio de arte de Gabby", "Gabby con flores", "Campamento con amigos", "Cuidado de gatitos"]},
 {"id": 45, "n": "Gabby sala de música", "c": 2, "p": 250},
 {"id": 46, "n": "Mini Clip Gabby House", "c": 2, "p": 100, "cu": 1, "op": ["Cakey Cat", "Kitty Fairy", "DJ Catnip"]},
@@ -54,7 +54,7 @@ window.JUGUETES = [
 {"id": 59, "n": "Lego Speed", "c": 3, "p": 600, "cu": 1, "op": ["Ferrari F40", "Ford Mustang Dark Horse", "McLaren F1"]},
 {"id": 60, "n": "Lego F1", "c": 3, "p": 600, "cu": 1, "op": ["Aston Martin", "McLaren", "Kick Sauber", "Ferrari", "Red Bull", "Mercedes", "Visa Cash App RB", "Haas", "Williams"]},
 {"id": 61, "n": "Monster Jam mini", "c": 3, "p": 40, "cu": 1},
-{"id": 62, "n": "Monster Jam", "c": 3, "p": 100, "cu": 1, "op": ["Dragon", "Grave Digger", "Grave Digger rojo", "Son-uva Digger", "Blue Thunder (lodo)", "Grave Digger The Legend"]},
+{"id": 62, "n": "Monster Jam", "c": 3, "p": 100, "cu": 1, "op": ["Dragon", "Grave Digger", "Grave Digger rojo", "Son-uva Digger", "Blue Thunder (lodo)", "Grave Digger The Legend"], "fx": [63]},
 {"id": 64, "n": "Set Monster Jam", "c": 3, "p": 220},
 {"id": 65, "n": "Monster Jam set 2 vehículos", "c": 3, "p": 160, "cu": 1, "op": ["Blue Thunder vs morado", "Grave Digger vs rojo", "Fire & Ice", "Rojo vs Crushstation", "Racing Stripes vs Rainbow Blast", "Grave Digger vs Avenger"]},
 {"id": 66, "n": "Monster Trucks Bash-Ups", "c": 3, "p": 120, "cu": 1},
@@ -74,7 +74,7 @@ window.JUGUETES = [
 {"id": 81, "n": "Iron Man", "c": 4, "p": 300},
 {"id": 82, "n": "Figura Aquaman", "c": 4, "p": 300},
 {"id": 83, "n": "Súper Héroes", "c": 4, "p": 100, "cu": 1, "op": ["Batman", "Drax", "Groot", "Selina Kyle", "The Penguin"]},
-{"id": 84, "n": "Súper Héroes 30 cm", "c": 4, "p": 120, "cu": 1, "op": ["Batman", "Thor", "Black Adam", "Aquaman", "Joker", "Superman", "Flash", "Black Manta", "Star-Lord", "Blue Beetle", "Loki", "Power Ranger", "Dr. Fate", "Robin", "Firestorm", "Iron Man", "Cyborg", "Mujer Maravilla", "Falcon", "Acertijo", "Hawkman"]},
+{"id": 84, "n": "Súper Héroes 30 cm", "c": 4, "p": 120, "cu": 1, "op": ["Batman", "Thor", "Black Adam", "Aquaman", "Joker", "Superman", "Flash", "Black Manta", "Star-Lord", "Blue Beetle", "Loki", "Power Ranger", "Dr. Fate", "Robin", "Firestorm", "Iron Man", "Cyborg", "Mujer Maravilla", "Falcon", "Acertijo", "Hawkman"], "fx": [85]},
 {"id": 86, "n": "Figuras Héroes", "c": 4, "p": 150, "cu": 1, "op": ["Joker", "Batman", "Spider-Man Miles Morales", "Wolverine"]},
 {"id": 87, "n": "Batman & King Shark", "c": 4, "p": 300, "promo": {"n": 2, "p": 500}, "op": ["Batman", "King Shark"], "cu": 1},
 {"id": 88, "n": "Guasón Metal Force", "c": 4, "p": 200},
@@ -89,8 +89,8 @@ window.JUGUETES = [
 {"id": 99, "n": "Krono Rex", "c": 5, "p": 250},
 {"id": 100, "n": "Dinosaurios Jurassic World", "c": 5, "p": 180, "cu": 1, "op": ["Tiranosaurio rex", "Espinosaurio"]},
 {"id": 101, "n": "Dragones", "c": 5, "p": 250, "cu": 1, "op": ["Hookfang", "Tormenta (Stormfly)", "Chimuelo (Toothless)", "Furia Luminosa (Light Fury)"]},
-{"id": 102, "n": "Dragones", "c": 5, "p": 330, "cu": 1, "op": ["Hipo y Chimuelo", "Chimuelo", "Patapez y Albóndiga", "Astrid y Tormenta", "Gronckle", "Skrill"]},
-{"id": 104, "n": "Mario Bros", "c": 5, "p": 200, "cu": 1, "op": ["Peach", "Mario", "Toad", "Kamek", "Mario con superhongo", "Luigi de fuego", "Mario mapache", "Mario Tanooki"]},
+{"id": 102, "n": "Dragones", "c": 5, "p": 330, "cu": 1, "op": ["Hipo y Chimuelo", "Chimuelo", "Patapez y Albóndiga", "Astrid y Tormenta", "Gronckle", "Skrill"], "fx": [103]},
+{"id": 104, "n": "Mario Bros", "c": 5, "p": 200, "cu": 1, "op": ["Peach", "Mario", "Toad", "Kamek", "Mario con superhongo", "Luigi de fuego", "Mario mapache", "Mario Tanooki"], "fx": [105]},
 {"id": 106, "n": "Sonic", "c": 5, "p": 200, "cu": 1, "op": ["Sonic", "Shadow"]},
 {"id": 107, "n": "Figura Total Anime", "c": 5, "p": 360, "cu": 1, "op": ["Izuku Midoriya", "Eren Jaeger", "Yuji Itadori"]},
 {"id": 108, "n": "Bola Pokémon", "c": 5, "p": 150, "cu": 1, "op": ["Bulbasaur con Poké Ball", "Set Eevee, Wartortle y Murkrow"]},

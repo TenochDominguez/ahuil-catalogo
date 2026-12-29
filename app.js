@@ -207,6 +207,7 @@ function elige() {
   if (!t) return;
   $('elige-foto').src = `img/${t.id}.jpg`; $('elige-foto').alt = visible(t.n);
   $('elige-titulo').textContent = visible(t.n);
+  $('elige-mas').innerHTML = (t.fx || []).map(n => `<img class="elige-foto" src="img/${n}.jpg" alt="Más modelos de ${esc(visible(t.n))}">`).join('');
   $('elige-precio').textContent = pesos(t.p) + ' c/u' + (t.promo ? ` · ${t.promo.n} por ${pesos(t.promo.p)}` : '');
   $('elige-lista').innerHTML = t.op.map(o => {
     const k = t.id + '~' + o, q = (st.carrito[k] || {}).q || 0;
