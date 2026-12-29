@@ -75,6 +75,7 @@
     <div id="lista"></div>
     <p class="vacio" id="vacio">Todavía no agregas juguetes.</p>
     <div class="total-fila"><span>Total</span><b id="total">$0</b></div>
+    <p class="pago" id="pago" hidden></p>
 
     <h3>¿Qué día te lo entregamos?</h3>
     <div class="dias" id="dias"></div>
@@ -82,10 +83,11 @@
 
     <h3 id="horas-titulo" hidden>¿A qué hora?</h3>
     <div class="horas" id="horas"></div>
+    <label class="campo" id="hora-libre" hidden><span>¿A qué hora te queda? <i>(te la confirmamos por WhatsApp)</i></span><input id="hora-texto" type="text" placeholder="Por ejemplo, después de las 2"></label>
 
     <h3>Tus datos</h3>
     <label class="campo"><span>Tu nombre</span><input id="nombre" type="text" autocomplete="name" placeholder="Nombre y apellido"></label>
-    <label class="campo"><span>Punto de entrega o colonia</span><input id="punto" type="text" placeholder="Por ejemplo, metro o calle cercana"></label>
+    <label class="campo"><span id="punto-titulo">Punto de entrega o colonia</span><input id="punto" type="text" placeholder="Por ejemplo, metro o calle cercana"></label>
     <label class="campo"><span>Algo más que debamos saber <i>(opcional)</i></span><textarea id="nota" rows="2" placeholder="Por ejemplo, es sorpresa"></textarea></label>
   </div>
   <div class="hoja-pie">

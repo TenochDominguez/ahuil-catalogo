@@ -15,7 +15,7 @@ const visible = n => n.replace(/ \(modelo \d+\)$/, '');
 const normal = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // Estado: carrito {id: {q, modelo}}, día, hora, nombre, punto, nota
-let st = { carrito: {}, dia: '', hora: '', nombre: '', punto: '', nota: '', cat: -1, busca: '' };
+let st = { carrito: {}, dia: '', hora: '', horaTexto: '', nombre: '', punto: '', nota: '', cat: -1, busca: '' };
 try { const g = JSON.parse(localStorage.getItem(LLAVE) || 'null'); if (g && g.carrito) st = Object.assign(st, g); } catch (e) {}
 for (const k of Object.keys(st.carrito)) if (!byId.has(+k)) delete st.carrito[k];
 
@@ -49,10 +49,11 @@ function hora12(hhmm) {
 }
 function rutasAbiertas() {
   const hoy = hoyLocal();
-  return (CFG.rutas || []).filter(r => r.fecha && fechaDe(r.fecha) >= hoy && horasDe(r).length)
+  return (CFG.rutas || []).filter(r => r.fecha && fechaDe(r.fecha) >= hoy && (!r.desde || horasDe(r).length))
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 function horasDe(r) {
+  if (!r.desde) return [];
   const toMin = s => { const [h, m] = (s || '0:0').split(':').map(Number); return h * 60 + m; };
   const out = [], paso = Math.max(10, r.cada || 30);
   const ahora = new Date();
@@ -65,6 +66,10 @@ function horasDe(r) {
   return out;
 }
 const llaveRuta = r => r.fecha + '|' + r.ruta;
+const OTRA = 'otra-zona';
+const conHorario = r => !!(r && r.desde && !r.sinEntregas);
+const pideZona = () => st.dia === OTRA || !!(rutaElegida() || {}).zonaLibre;
+function rutaElegida() { return rutasAbiertas().find(r => !r.sinEntregas && llaveRuta(r) === st.dia); }
 
 // ---------- Catálogo ----------
 function vitrina() {
@@ -190,23 +195,31 @@ function hoja() {
   $('total').textContent = pesos(total());
 
   const rs = rutasAbiertas();
-  if (st.dia && !rs.some(r => llaveRuta(r) === st.dia)) { st.dia = ''; st.hora = ''; }
-  $('sin-rutas').hidden = rs.length > 0;
-  $('dias').innerHTML = rs.map(r => `<button type="button" class="dia" data-dia="${esc(llaveRuta(r))}" aria-pressed="${st.dia === llaveRuta(r)}"><b>${esc(mayus(fechaLarga(r.fecha)))}</b><span>${esc(r.ruta)} · ${esc(hora12(horasDe(r)[0]))} a ${esc(hora12(r.hasta))}</span></button>`).join('');
-  const r = rs.find(r => llaveRuta(r) === st.dia);
-  const hs = r ? horasDe(r) : [];
-  if (st.hora && !hs.includes(st.hora)) st.hora = '';
+  if (st.dia && st.dia !== OTRA && !rs.some(r => !r.sinEntregas && llaveRuta(r) === st.dia)) { st.dia = ''; st.hora = ''; }
+  $('sin-rutas').hidden = rs.some(r => !r.sinEntregas);
+  const horario = r => conHorario(r) ? `${hora12(horasDe(r)[0])} a ${hora12(r.hasta)}` : 'hora por confirmar';
+  $('dias').innerHTML = rs.map(r => r.sinEntregas
+    ? `<div class="dia cerrado"><b>${esc(mayus(fechaLarga(r.fecha)))}</b><span>${esc(r.ruta || 'No hay entregas')}</span></div>`
+    : `<button type="button" class="dia" data-dia="${esc(llaveRuta(r))}" aria-pressed="${st.dia === llaveRuta(r)}"><b>${esc(mayus(fechaLarga(r.fecha)))}</b><span>${esc(r.ruta)} · ${esc(horario(r))}</span></button>`).join('')
+    + (CFG.otraZona ? `<button type="button" class="dia" data-dia="${OTRA}" aria-pressed="${st.dia === OTRA}"><b>Mi zona no aparece</b><span>Dinos tu zona y vemos qué día se junta ruta para allá</span></button>` : '');
+  const r = rutaElegida();
+  const hs = conHorario(r) ? horasDe(r) : [];
+  if (conHorario(r) && st.hora && !hs.includes(st.hora)) st.hora = '';
   $('horas-titulo').hidden = !r;
   $('horas').innerHTML = hs.map(h => `<button type="button" class="hora" data-hora="${h}" aria-pressed="${st.hora === h}">${esc(hora12(h))}</button>`).join('');
+  $('hora-libre').hidden = !r || conHorario(r);
+  $('punto-titulo').textContent = pideZona() ? '¿En qué zona o colonia te entregamos?' : 'Punto de entrega o colonia';
   for (const k of ['nombre', 'punto', 'nota']) if ($(k).value !== st[k]) $(k).value = st[k];
+  if ($('hora-texto').value !== (st.horaTexto || '')) $('hora-texto').value = st.horaTexto || '';
   validar();
 }
 function faltantes() {
   const f = [];
   if (!lineas().length) f.push('agrega al menos un juguete');
   if (!st.dia) f.push('escoge el día');
-  else if (!st.hora) f.push('escoge la hora');
+  else if (conHorario(rutaElegida()) && !st.hora) f.push('escoge la hora');
   if (!st.nombre.trim()) f.push('escribe tu nombre');
+  if (pideZona() && !st.punto.trim()) f.push('escribe tu zona o colonia');
   return f;
 }
 function folio() {
@@ -214,15 +227,20 @@ function folio() {
   return 'AH-' + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
 }
 function mensaje() {
-  const r = rutasAbiertas().find(r => llaveRuta(r) === st.dia);
+  const r = rutaElegida();
   const out = ['¡Hola! Quiero hacer este pedido de Ahuil Juguetes:', ''];
   for (const l of lineas()) {
     out.push(`• ${l.q} × ${l.t.n} — ${pesos(subtotal(l.t, l.q))}${l.modelo.trim() ? ` (modelo: ${l.modelo.trim()})` : ''}`);
   }
   out.push('', `Total: ${pesos(total())} (${piezas()} ${piezas() === 1 ? 'pieza' : 'piezas'})`, '');
-  if (r) out.push(`Entrega: ${fechaLarga(r.fecha)}`, `Ruta: ${r.ruta}`, `Hora: ${hora12(st.hora)}`);
+  if (r) {
+    out.push(`Entrega: ${fechaLarga(r.fecha)}`, `Ruta: ${r.ruta}`);
+    const ht = (st.horaTexto || '').trim();
+    out.push(conHorario(r) ? `Hora: ${hora12(st.hora)}` : `Hora: ${ht ? ht + ' (por confirmar)' : 'por confirmar'}`);
+  } else if (st.dia === OTRA) out.push('Entrega: mi zona no aparece. ¿Qué día se junta ruta para allá?');
   if (st.nombre.trim()) out.push(`Nombre: ${st.nombre.trim()}`);
-  if (st.punto.trim()) out.push(`Punto de entrega: ${st.punto.trim()}`);
+  if (st.punto.trim()) out.push(`${pideZona() ? 'Zona' : 'Punto de entrega'}: ${st.punto.trim()}`);
+  if (CFG.pago) out.push(`Pago: ${CFG.pago}`);
   if (st.nota.trim()) out.push(`Nota: ${st.nota.trim()}`);
   out.push(`Pedido: ${folio()}`);
   return out.join('\n');
@@ -282,6 +300,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('hoja').hidden) 
 
 $('busca').addEventListener('input', e => { st.busca = e.target.value; catalogo(); });
 for (const k of ['nombre', 'punto', 'nota']) $(k).addEventListener('input', e => { st[k] = e.target.value; guardar(); validar(); });
+$('hora-texto').addEventListener('input', e => { st.horaTexto = e.target.value; guardar(); validar(); });
 $('lista').addEventListener('input', e => {
   const id = e.target.dataset.modelo;
   if (id && st.carrito[id]) { st.carrito[id].modelo = e.target.value; guardar(); validar(); }
@@ -310,6 +329,7 @@ window.claude?.hot?.snapshot?.(() => st);
 // ---------- Inicio ----------
 function iniciar(d) {
   if (d && d.carrito) st = Object.assign(st, d);
+  if (CFG.pago) { $('pago').textContent = 'Pago al entregar: ' + CFG.pago.replace(/ al entregar$/, '') + '.'; $('pago').hidden = false; }
   const prueba = [];
   if (CFG.ejemplo) prueba.push('las rutas son de ejemplo');
   if (!CFG.whatsapp) prueba.push('el botón de WhatsApp te deja escoger a quién mandarlo');

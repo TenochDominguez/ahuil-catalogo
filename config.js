@@ -1,22 +1,29 @@
 // Aquí se cambian el número de WhatsApp y las rutas. Nada más hay que tocar este archivo.
 //
-// whatsapp: tu número de 10 dígitos, sin espacios. Ejemplo: "5512345678".
-//           Si se deja vacío, el botón abre WhatsApp para elegir a quién mandarlo (sirve para probar).
+// whatsapp: tu número de 10 dígitos, sin espacios.
+// pago:     cómo se paga; sale en el carrito y en el mensaje.
+// otraZona: true muestra la opción "Mi zona no aparece".
 //
-// rutas: una por día de entrega.
+// rutas: una por día.
 //   fecha:  "AAAA-MM-DD"
-//   ruta:   el nombre o zona de la ruta, como lo dices tú
-//   desde / hasta: horario de entrega, en formato 24 h ("10:00", "18:30")
-//   cada:   cada cuántos minutos hay un horario para escoger
+//   ruta:   la zona del día, como la dices tú
+//   desde / hasta / cada: si el día tiene horario fijo, el cliente escoge la hora (formato 24 h).
+//           Si no los pones, el cliente escribe a qué hora le queda y tú se la confirmas.
+//   zonaLibre: true cuando el cliente debe escribir su zona (por ejemplo, rezagados).
+//   sinEntregas: true para un día que no entregas (se ve, pero no se puede escoger).
 // Los días que ya pasaron se ocultan solos.
 
 window.AHUIL = {
-  whatsapp: "",
-  ejemplo: true, // ponlo en false cuando ya estén tu número y tus rutas reales
+  whatsapp: "5579948131",
+  ejemplo: false,
+  pago: "efectivo o transferencia al entregar",
+  otraZona: true,
   rutas: [
-    { fecha: "2026-12-31", ruta: "Ruta 1 (ejemplo)", desde: "10:00", hasta: "14:00", cada: 30 },
-    { fecha: "2027-01-02", ruta: "Ruta 2 (ejemplo)", desde: "10:00", hasta: "18:00", cada: 30 },
-    { fecha: "2027-01-04", ruta: "Ruta 3 (ejemplo)", desde: "11:00", hasta: "19:00", cada: 30 },
-    { fecha: "2027-01-05", ruta: "Ruta 4 (ejemplo)", desde: "09:00", hasta: "20:00", cada: 30 }
+    { fecha: "2026-12-31", ruta: "Línea 5 del Metrobús, de Preparatoria 1 a San Lázaro", desde: "08:00", hasta: "15:00", cada: 30 },
+    { fecha: "2027-01-01", ruta: "No hay entregas", sinEntregas: true },
+    { fecha: "2027-01-02", ruta: "San Lázaro, Metrobús Venustiano Carranza y alrededores" },
+    { fecha: "2027-01-03", ruta: "Xochimilco, Coapa y Tren Ligero (desde La Noria)" },
+    { fecha: "2027-01-04", ruta: "Taxqueña y Zapata" },
+    { fecha: "2027-01-05", ruta: "Rezagados: según la ruta que se junte", zonaLibre: true }
   ]
 };
